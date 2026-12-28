@@ -26,7 +26,7 @@ Requires Node 20+.
 ### 1. Clone
 
 ```bash
-git clone https://github.com/virtualskyhq/virtuallog-sample-todo.git
+git clone https://github.com/virtuallogio/virtuallog-sample-todo.git
 cd virtuallog-sample-todo
 npm install
 ```
