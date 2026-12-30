@@ -108,8 +108,10 @@ Both `server/log.ts` and `client/log.ts` take a message and an optional object w
 ```ts
 log.info('Todo created', { todoId, title });
 log.warn('Validation failed', { field: 'title', reason: 'empty' });
-log.error('API error', { method, path, status, error });
+log.error('API error', { method, path, status, errorMessage });
 ```
+
+The text of an error goes in `errorMessage`, not in `error`. A field needs the same type in every log: once an application has sent `error` as an object, VirtualLog refuses the logs where it is a text.
 
 In the browser console each line prints as `LEVEL  time  message  {…remaining fields}`. Both loggers POST the full `LogPayload` to VirtualLog with the `x-api-key` header.
 

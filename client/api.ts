@@ -39,13 +39,13 @@ export const createApi = (logger: BrowserLogger): Api => {
       });
     } catch (err) {
       // No answer at all: only the browser knows about it.
-      logger.error('Server not reachable', { method, path, error: String(err) });
+      logger.error('Server not reachable', { method, path, errorMessage: String(err) });
       throw err;
     }
 
     if (!res.ok) {
       const detail = `${method} ${path} -> ${res.status}`;
-      logger.error('API error', { method, path, status: res.status, error: detail });
+      logger.error('API error', { method, path, status: res.status, errorMessage: detail });
       throw new Error(detail);
     }
 

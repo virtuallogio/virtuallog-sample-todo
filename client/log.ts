@@ -13,7 +13,7 @@ export type LogParams = {
   method?: string;
   path?: string;
   status?: number;
-  error?: string;
+  errorMessage?: string;
   field?: string;
   reason?: string;
 };
