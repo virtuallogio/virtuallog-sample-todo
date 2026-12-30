@@ -202,7 +202,7 @@ const TodoApp = ({ onLogout }: TodoAppProps) => {
 
   const triggerClientError = () => {
     const detail = 'Simulated client error from Playground';
-    log.error('Simulated client error', { error: detail });
+    log.error('Simulated client error', { errorMessage: detail });
   };
 
   return (

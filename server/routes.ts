@@ -30,7 +30,7 @@ export const createTodoRoutes = (db: Db, log: ServerLogger): Router => {
     if (failNextSave.delete(userName)) {
       // Simulated outage: the visitor sees a failed save, the cause is only in the logs
       setTimeout(() => {
-        log.error('Todo not saved', { title, error: `Database timeout after ${DB_TIMEOUT_MS} ms` });
+        log.error('Todo not saved', { title, errorMessage: `Database timeout after ${DB_TIMEOUT_MS} ms` });
         res.status(500).json({ error: 'could not save the todo' });
       }, DB_TIMEOUT_MS);
       return;
@@ -73,7 +73,7 @@ export const createTodoRoutes = (db: Db, log: ServerLogger): Router => {
   // log surface in VirtualLog.
   router.post('/_demo/error', (_req, res) => {
     const detail = 'Simulated server error from /api/todos/_demo/error';
-    log.error('Simulated server error', { error: detail });
+    log.error('Simulated server error', { errorMessage: detail });
     res.status(500).json({ error: detail });
   });
 
