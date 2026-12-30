@@ -30,11 +30,18 @@ export const createApi = (logger: BrowserLogger): Api => {
     const headers: Record<string, string> = { 'content-type': 'application/json' };
     if (token) headers['authorization'] = `Bearer ${token}`;
 
-    const res = await fetch(`/api${path}`, {
-      method,
-      headers,
-      body: body !== undefined ? JSON.stringify(body) : undefined,
-    });
+    let res: Response;
+    try {
+      res = await fetch(`/api${path}`, {
+        method,
+        headers,
+        body: body !== undefined ? JSON.stringify(body) : undefined,
+      });
+    } catch (err) {
+      // No answer at all: only the browser knows about it.
+      logger.error('Server not reachable', { method, path, error: String(err) });
+      throw err;
+    }
 
     if (!res.ok) {
       const detail = `${method} ${path} -> ${res.status}`;

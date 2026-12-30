@@ -14,6 +14,14 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [react()],
     root: __dirname,
+    // The only two values of .env that reach the page. They are public: anyone
+    // who opens it can read them, so the key must have the INGESTION role.
+    define: {
+      'import.meta.env.VIRTUALLOG_ENDPOINT': JSON.stringify(env.VIRTUALLOG_ENDPOINT ?? ''),
+      'import.meta.env.VIRTUALLOG_BROWSER_API_KEY': JSON.stringify(
+        env.VIRTUALLOG_BROWSER_API_KEY ?? '',
+      ),
+    },
     server: {
       port: 5173,
       proxy: {

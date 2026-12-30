@@ -1,5 +1,5 @@
 import type { LogPayload } from '../shared/log-events';
-import { getContext, type RequestContext } from './context';
+import { getContext } from './context';
 
 type LogLevel = 'debug' | 'info' | 'warn' | 'error';
 
@@ -68,25 +68,6 @@ const emit = (level: LogLevel) => (message: string, params?: LogParams) => {
   console.log(JSON.stringify(payload));
 
   send(payload);
-};
-
-const LEVELS: readonly unknown[] = ['debug', 'info', 'warn', 'error'];
-
-// Passes on a log sent by the browser. Who it belongs to comes from the session,
-// not from the browser, so a page can't write logs in another user's name.
-// Returns false when the body is not a log.
-export const forwardBrowserLog = (body: unknown, session: RequestContext): boolean => {
-  if (typeof body !== 'object' || body === null) return false;
-  const entry = body as LogPayload;
-  if (typeof entry.message !== 'string' || !LEVELS.includes(entry.level)) return false;
-  send({
-    ...entry,
-    sessionId: session.sessionId,
-    userName: session.userName,
-    app: 'sample-todo',
-    module: 'client',
-  });
-  return true;
 };
 
 const log: ServerLogger = {

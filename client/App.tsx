@@ -37,8 +37,9 @@ const LoginGate = ({ onDone }: LoginGateProps) => {
     e.preventDefault();
     if (!allFilled) return;
     const identity = { userName: userName.trim(), sessionId: sessionId.trim() };
-    const { accessToken } = await api.login(identity.userName, identity.sessionId);
+    // Before the request, so that a failed login is logged with who tried
     saveSession(identity);
+    const { accessToken } = await api.login(identity.userName, identity.sessionId);
     saveAccessToken(accessToken);
     log.info('Setup completed', identity);
     onDone();

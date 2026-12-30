@@ -1,5 +1,5 @@
 import type { LogPayload } from '../shared/log-events';
-import { getAccessToken } from './session';
+import { getSessionId, getUserName } from './session';
 
 type LogLevel = 'debug' | 'info' | 'warn' | 'error';
 
@@ -25,6 +25,18 @@ export type BrowserLogger = {
   error: (message: string, params?: LogParams) => void;
 };
 
+// Set in .env, see client/vite.config.ts. The key is public in the page. It has
+// the INGESTION role: it can send logs, but can't read them.
+const ENDPOINT = import.meta.env.VIRTUALLOG_ENDPOINT as string;
+const API_KEY = import.meta.env.VIRTUALLOG_BROWSER_API_KEY as string;
+
+if (!ENDPOINT || !API_KEY) {
+  // eslint-disable-next-line no-console
+  console.warn(
+    '[vl] VIRTUALLOG_ENDPOINT / VIRTUALLOG_BROWSER_API_KEY not set in .env — logs will only be printed to the console, not sent to VirtualLog.',
+  );
+}
+
 // HH:mm:ss.zzz in the browser's local timezone, for the console line only.
 // The wire payload keeps the full ISO timestamp.
 const formatTime = (iso: string): string => {
@@ -47,6 +59,8 @@ const CONSOLE_EXCLUDED = new Set([
 
 const emit = (level: LogLevel) => (message: string, params?: LogParams) => {
   const payload: LogPayload = {
+    sessionId: getSessionId() ?? undefined,
+    userName: getUserName() ?? undefined,
     ...params,
     message,
     level,
@@ -67,18 +81,16 @@ const emit = (level: LogLevel) => (message: string, params?: LogParams) => {
     Object.keys(rest).length ? JSON.stringify(rest) : '',
   );
 
-  // Before login there is no session to attach the log to.
-  const token = getAccessToken();
-  if (!token) return;
+  if (!ENDPOINT || !API_KEY) return;
 
-  // To our own server, which adds the user, the session and the API key, then
-  // passes the log on to VirtualLog. fetch + keepalive survives page unload like
-  // sendBeacon, but can carry the authorization header.
-  fetch('/api/logs', {
+  // Straight to VirtualLog, so the log arrives even when our own server doesn't
+  // answer. fetch + keepalive survives page unload like sendBeacon, but can
+  // carry the x-api-key header.
+  fetch(ENDPOINT, {
     method: 'POST',
     headers: {
       'content-type': 'application/json',
-      authorization: `Bearer ${token}`,
+      'x-api-key': API_KEY,
     },
     body: JSON.stringify(payload),
     keepalive: true,
